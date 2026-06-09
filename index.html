@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrales Directas Paso a Paso</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.contenedor{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 0 15px rgba(0,0,0,.15);
+}
+
+h1{
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    margin-bottom:10px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+#resultado{
+    margin-top:20px;
+    padding:15px;
+    background:#eef4ff;
+    border-radius:10px;
+}
+
+.paso{
+    margin:8px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+
+<h1>Calculadora de Integrales Directas</h1>
+
+<input
+id="funcion"
+placeholder="Ejemplos: x^4 , 5*x^3 , 7 , sin(x) , cos(x)">
+
+<button onclick="resolverIntegral()">
+Resolver Integral
+</button>
+
+<div id="resultado"></div>
+
+</div>
+
+<script>
+
+function resolverIntegral(){
+
+let f = document.getElementById("funcion")
+.value
+.trim()
+.toLowerCase();
+
+let salida = document.getElementById("resultado");
+
+if(!f){
+    salida.innerHTML="Escribe una función.";
+    return;
+}
+
+let pasos = "";
+let resultado = "";
+
+/* a*x^n */
+let patron1 = /^(-?\d+)\*x\^(-?\d+)$/;
+
+if(patron1.test(f)){
+
+let datos = f.match(patron1);
+
+let a = parseFloat(datos[1]);
+let n = parseFloat(datos[2]);
+
+if(n===-1){
+
+resultado = `${a}ln|x| + C`;
+
+pasos += `<div class='paso'>∫ ${a}x⁻¹ dx</div>`;
+pasos += `<div class='paso'>Usamos la regla ∫(1/x)dx = ln|x|</div>`;
+
+}else{
+
+let nuevo = n+1;
+
+resultado =
+`${a}x^${nuevo}/${nuevo} + C`;
+
+pasos += `<div class='paso'>∫ ${a}x^${n} dx</div>`;
+pasos += `<div class='paso'>1. Sumar 1 al exponente.</div>`;
+pasos += `<div class='paso'>${n}+1=${nuevo}</div>`;
+pasos += `<div class='paso'>2. Dividir entre ${nuevo}</div>`;
+
+}
+
+mostrar(pasos,resultado);
+return;
+}
+
+/* x^n */
+let patron2 = /^x\^(-?\d+)$/;
+
+if(patron2.test(f)){
+
+let n = parseFloat(f.match(patron2)[1]);
+
+if(n===-1){
+
+resultado="ln|x| + C";
+
+pasos += "<div class='paso'>∫x⁻¹dx</div>";
+pasos += "<div class='paso'>Regla especial del logaritmo.</div>";
+
+}else{
+
+let nuevo=n+1;
+
+resultado=`x^${nuevo}/${nuevo} + C`;
+
+pasos += `<div class='paso'>∫x^${n}dx</div>`;
+pasos += `<div class='paso'>Sumamos 1 al exponente.</div>`;
+pasos += `<div class='paso'>${n}+1=${nuevo}</div>`;
+pasos += `<div class='paso'>Dividimos entre ${nuevo}</div>`;
+
+}
+
+mostrar(pasos,resultado);
+return;
+}
+
+/* x */
+
+if(f==="x"){
+
+resultado="x²/2 + C";
+
+pasos += "<div class='paso'>∫x dx</div>";
+pasos += "<div class='paso'>x = x¹</div>";
+pasos += "<div class='paso'>1+1=2</div>";
+pasos += "<div class='paso'>x²/2</div>";
+
+mostrar(pasos,resultado);
+return;
+}
+
+/* constante */
+
+if(/^[-]?\d+$/.test(f)){
+
+resultado=`${f}x + C`;
+
+pasos += `<div class='paso'>∫${f} dx</div>`;
+pasos += "<div class='paso'>La integral de una constante es c·x</div>";
+
+mostrar(pasos,resultado);
+return;
+}
+
+/* trigonométricas */
+
+if(f==="sin(x)" || f==="sen(x)"){
+
+mostrar(
+"<div class='paso'>∫sen(x)dx</div>",
+"-cos(x) + C"
+);
+return;
+
+}
+
+if(f==="cos(x)"){
+
+mostrar(
+"<div class='paso'>∫cos(x)dx</div>",
+"sin(x) + C"
+);
+return;
+
+}
+
+if(f==="e^x"){
+
+mostrar(
+"<div class='paso'>∫e^x dx</div>",
+"e^x + C"
+);
+return;
+
+}
+
+if(f==="1/x"){
+
+mostrar(
+"<div class='paso'>∫1/x dx</div>",
+"ln|x| + C"
+);
+return;
+
+}
+
+salida.innerHTML=`
+<h3>No reconocido</h3>
+
+Formatos válidos:
+
+<ul>
+<li>x^5</li>
+<li>3*x^4</li>
+<li>x</li>
+<li>8</li>
+<li>sin(x)</li>
+<li>cos(x)</li>
+<li>e^x</li>
+<li>1/x</li>
+</ul>
+`;
+
+}
+
+function mostrar(pasos,resultado){
+
+document.getElementById("resultado").innerHTML=`
+
+<h2>Procedimiento</h2>
+
+${pasos}
+
+<hr>
+
+<h2>Resultado Final</h2>
+
+<b style="font-size:22px;">
+${resultado}
+</b>
+
+`;
+
+}
+</script>
+
+</body>
+</html>
